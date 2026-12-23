@@ -1,7 +1,7 @@
 <?php
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require 'admin/common/db_connection.php';
-    $conn->execute_query('INSERT INTO contact_submissions (name, phone, email, message) VALUES (?, ?, ?, ?)',
+    $conn->run('INSERT INTO contact_submissions (name, phone, email, message) VALUES (?, ?, ?, ?)',
         [field('name', 255, true), phoneField('phone'), emailField('email'), field('message', 10000, true)]);
     header('Location: /thankyou.php?form=contact', true, 303);
     exit;

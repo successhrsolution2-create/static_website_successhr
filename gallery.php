@@ -63,7 +63,7 @@ include 'admin/common/db_connection.php';
 
 $categories = [];
 $catRes = $conn->query("SELECT * FROM gallery_categories ORDER BY name ASC");
-while ($cat = $catRes->fetch_assoc()) {
+while ($cat = $catRes->fetch()) {
     $safeId = preg_replace('/[^a-z0-9]/', '_', strtolower($cat['name']));
     $categories[] = [
         'name' => $cat['name'],
@@ -93,10 +93,10 @@ while ($cat = $catRes->fetch_assoc()) {
                 <div class="row g-4">
 
                     <?php
-$gallery = $conn->execute_query("SELECT * FROM gallery WHERE category=? ORDER BY created_at DESC", [$cat['name']]);
+$gallery = $conn->run("SELECT * FROM gallery WHERE category=? ORDER BY created_at DESC", [$cat['name']]);
 
-if ($gallery->num_rows > 0):
-while ($row = $gallery->fetch_assoc()):
+if ($row = $gallery->fetch()):
+do {
 $filePath = "admin/uploads/".rawurlencode($row['filename']);
 ?>
 
@@ -117,7 +117,7 @@ $filePath = "admin/uploads/".rawurlencode($row['filename']);
                         <?php endif; ?>
                     </div>
 
-                    <?php endwhile; else: ?>
+                    <?php } while ($row = $gallery->fetch()); else: ?>
                     <div class="col-12 text-center">
                         <p>No media available in this category.</p>
                     </div>

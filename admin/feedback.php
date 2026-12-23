@@ -31,8 +31,8 @@ $result = $conn->query($sql);
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if ($result->num_rows > 0): ?>
-                            <?php $i = 1; while($row = $result->fetch_assoc()): ?>
+                        <?php if ($row = $result->fetch()): ?>
+                            <?php $i = 1; do { ?>
                                 <tr>
                                     <td><?= $i++ ?></td>
                                     <td><?= htmlspecialchars($row['name'] ?? '') ?></td>
@@ -43,7 +43,7 @@ $result = $conn->query($sql);
                                     <td><?= $row['rating'] ?></td>
                                     <td><?= $row['created_at'] ?></td>
                                 </tr>
-                            <?php endwhile; ?>
+                            <?php } while ($row = $result->fetch()); ?>
                         <?php else: ?>
                             <tr>
                                 <td colspan="8" class="text-center">No feedback submitted yet.</td>

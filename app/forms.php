@@ -23,7 +23,7 @@ function emailField(string $name): string {
     return $email;
 }
 
-function saveApplication(mysqli $conn): void {
+function saveApplication(SiteDatabase $conn): void {
     $limits = [
         'email'=>100, 'candidate_name'=>150, 'mobile'=>20, 'whatsapp'=>20, 'email_id'=>100,
         'gender'=>10, 'dob'=>10, 'current_age'=>3, 'aadhar_number'=>20, 'pan_number'=>20,
@@ -54,15 +54,10 @@ function saveApplication(mysqli $conn): void {
         $date = DateTimeImmutable::createFromFormat('!Y-m-d', $values['dob']);
         if (!$date || $date->format('Y-m-d') !== $values['dob']) throw new InvalidArgumentException('Please check the date of birth.');
     }
-    $conn->begin_transaction();
-    try {
+    $conn->writeTransaction(function () use ($conn, $values) {
         $values['resume'] = storeUpload($conn, $_FILES['resume'] ?? [], 'resume');
         $columns = implode(', ', array_keys($values));
         $placeholders = implode(', ', array_fill(0, count($values), '?'));
-        $conn->execute_query("INSERT INTO job_applications ($columns) VALUES ($placeholders)", array_values($values));
-        $conn->commit();
-    } catch (Throwable $error) {
-        $conn->rollback();
-        throw $error;
-    }
+        $conn->run("INSERT INTO job_applications ($columns) VALUES ($placeholders)", array_values($values));
+    });
 }

@@ -9,11 +9,7 @@ $today = date("Y-m-d");
    Helper function for safe count queries
 --------------------------------------------- */
 function fetchCount($conn, $query, $param = null) {
-    $stmt = $conn->prepare($query);
-    if ($param) $stmt->bind_param("s", $param);
-    $stmt->execute();
-    $res = $stmt->get_result()->fetch_assoc();
-    return $res['total'] ?? 0;
+    return (int)$conn->run($query, $param === null ? [] : [$param])->fetchColumn();
 }
 
 // Summary Data
@@ -73,11 +69,8 @@ $total_tasks   = fetchCount($conn, "SELECT COUNT(*) as total FROM schedule");
         </thead>
         <tbody>
         <?php
-        $stmt = $conn->prepare("SELECT * FROM schedule WHERE date >= ? ORDER BY date,time");
-        $stmt->bind_param("s", $today);
-        $stmt->execute();
-        $tasks = $stmt->get_result();
-        while($task = $tasks->fetch_assoc()):
+        $tasks = $conn->run("SELECT * FROM schedule WHERE date >= ? ORDER BY date,time", [$today]);
+        while($task = $tasks->fetch()):
             $status_class = $task['status'] == 'Completed' ? 'text-success' : 'text-danger';
         ?>
             <tr>
@@ -112,10 +105,8 @@ $total_tasks   = fetchCount($conn, "SELECT COUNT(*) as total FROM schedule");
         </thead>
         <tbody>
         <?php
-        $stmt = $conn->prepare("SELECT * FROM schedule WHERE status='Completed' ORDER BY date DESC, time DESC");
-        $stmt->execute();
-        $completed = $stmt->get_result();
-        while($task = $completed->fetch_assoc()):
+        $completed = $conn->run("SELECT * FROM schedule WHERE status='Completed' ORDER BY date DESC, time DESC");
+        while($task = $completed->fetch()):
         ?>
             <tr>
                 <td><?= htmlspecialchars($task['date']) ?></td>
@@ -142,11 +133,8 @@ $total_tasks   = fetchCount($conn, "SELECT COUNT(*) as total FROM schedule");
         </thead>
         <tbody>
         <?php
-        $stmt2 = $conn->prepare("SELECT * FROM schedule WHERE date < ? ORDER BY date DESC, time DESC");
-        $stmt2->bind_param("s", $today);
-        $stmt2->execute();
-        $past = $stmt2->get_result();
-        while($task = $past->fetch_assoc()):
+        $past = $conn->run("SELECT * FROM schedule WHERE date < ? ORDER BY date DESC, time DESC", [$today]);
+        while($task = $past->fetch()):
             $status_class = $task['status'] == 'Completed' ? 'text-success' : 'text-danger';
         ?>
             <tr>

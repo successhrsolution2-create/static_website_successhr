@@ -2,14 +2,14 @@
 $columns = ['job_no','role_category','company_industry','job_profile','education','experience','salary_range','gender','job_location','job_timing','facilities','interview_type'];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['delete_id'])) {
-        $conn->execute_query('DELETE FROM jobs WHERE id=?', [(int)$_POST['delete_id']]);
+        $conn->run('DELETE FROM jobs WHERE id=?', [(int)$_POST['delete_id']]);
     } else {
         $values = array_map(fn($c) => field($c, 255, true), $columns);
         if (isset($_POST['update'])) {
             $values[] = (int)$_POST['id'];
-            $conn->execute_query('UPDATE jobs SET ' . implode('=?, ', $columns) . '=? WHERE id=?', $values);
+            $conn->run('UPDATE jobs SET ' . implode('=?, ', $columns) . '=? WHERE id=?', $values);
         } else {
-            $conn->execute_query('INSERT INTO jobs (' . implode(',', $columns) . ') VALUES (' . implode(',', array_fill(0,count($columns),'?')) . ')', $values);
+            $conn->run('INSERT INTO jobs (' . implode(',', $columns) . ') VALUES (' . implode(',', array_fill(0,count($columns),'?')) . ')', $values);
         }
     }
     header('Location: career.php', true, 303);
@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 // Fetch all jobs
 // -----------------------
-$jobs = $conn->query("SELECT * FROM jobs ORDER BY created_at DESC") or die("Fetch Error: " . $conn->error);
+$jobs = $conn->query("SELECT * FROM jobs ORDER BY created_at DESC");
 
 // -----------------------
 // Fetch job for edit
@@ -26,9 +26,8 @@ $edit = null;
 if (isset($_GET['edit_id'])) {
     $id = intval($_GET['edit_id']);
     $result = $conn->query("SELECT * FROM jobs WHERE id=$id");
-    if ($result && $result->num_rows > 0) {
-        $edit = $result->fetch_assoc();
-    } else {
+    $edit = $result->fetch();
+    if (!$edit) {
         
         header("Location: career.php");
         exit;
@@ -145,7 +144,7 @@ include 'comman/header.php';
                     </tr>
                 </thead>
                 <tbody>
-                    <?php while($row = $jobs->fetch_assoc()): ?>
+                    <?php while($row = $jobs->fetch()): ?>
                         <tr>
                             <td><?= htmlspecialchars((string)($row['id'])) ?></td>
                             <td><?= htmlspecialchars((string)($row['job_no'])) ?></td>

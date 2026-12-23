@@ -10,14 +10,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $bootstrapEmail = getenv('ADMIN_EMAIL');
     $bootstrapPassword = getenv('ADMIN_PASSWORD');
     if ($bootstrapEmail && $bootstrapPassword && strcasecmp($bootstrapEmail, $email) === 0 && hash_equals($bootstrapPassword, $password)) {
-        $conn->execute_query('INSERT IGNORE INTO users (name,email,number,password) SELECT ?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM users)', ['Administrator', $email, '', password_hash($password, PASSWORD_DEFAULT)]);
+        $insert = $conn->isSQLite() ? 'INSERT OR IGNORE' : 'INSERT IGNORE';
+        $conn->run($insert . ' INTO users (name,email,number,password) SELECT ?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM users)', ['Administrator', $email, '', password_hash($password, PASSWORD_DEFAULT)]);
     }
-    $stmt = $conn->prepare("SELECT id, password FROM users WHERE email = ?");
-    $stmt->bind_param("s", $email);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    
-    $user = $result->fetch_assoc();
+    $user = $conn->run('SELECT id, password FROM users WHERE email = ?', [$email])->fetch();
 
     if ($user && password_verify($password, $user['password'])) {
         signIn($conn, $user['id']);

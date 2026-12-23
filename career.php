@@ -87,7 +87,7 @@ include 'admin/common/db_connection.php'; // Make sure this connects to your DB
                 <tbody>
                     <?php
                     $jobs = $conn->query("SELECT * FROM jobs ORDER BY created_at DESC");
-                    while($job = $jobs->fetch_assoc()):
+                    while($job = $jobs->fetch()):
                     ?>
                     <tr>
                         <td class="text-center"><?= htmlspecialchars($job['job_no']) ?></td>

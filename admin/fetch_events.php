@@ -4,7 +4,7 @@ include 'common/db_connection.php';
 $events = [];
 $res = $conn->query("SELECT * FROM schedule");
 
-while($row = $res->fetch_assoc()){
+while($row = $res->fetch()){
     $events[] = [
         'id' => $row['id'],
         'title' => $row['title'],

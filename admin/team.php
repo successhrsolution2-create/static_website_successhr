@@ -9,7 +9,7 @@ $team = $conn->query("SELECT * FROM team ORDER BY id DESC");
 $edit = null;
 if (isset($_GET['edit_id'])) {
     $id = intval($_GET['edit_id']);
-    $edit = $conn->query("SELECT * FROM team WHERE id=$id")->fetch_assoc();
+    $edit = $conn->query("SELECT * FROM team WHERE id=$id")->fetch();
 }
 
 include 'comman/header.php';
@@ -96,7 +96,7 @@ include 'comman/header.php';
                 </thead>
 
                 <tbody>
-                <?php while ($row = $team->fetch_assoc()): ?>
+                <?php while ($row = $team->fetch()): ?>
                     <tr>
                         <td><?= htmlspecialchars((string)($row['id'])) ?></td>
                         <td>

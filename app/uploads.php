@@ -1,5 +1,5 @@
 <?php
-function storeUpload(mysqli $conn, array $file, string $purpose): ?string {
+function storeUpload(SiteDatabase $conn, array $file, string $purpose): ?string {
     $error = $file['error'] ?? UPLOAD_ERR_NO_FILE;
     if ($error === UPLOAD_ERR_NO_FILE) return null;
     if ($error !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name']) || $file['size'] > 3 * 1024 * 1024) {
@@ -15,13 +15,17 @@ function storeUpload(mysqli $conn, array $file, string $purpose): ?string {
         throw new InvalidArgumentException($purpose === 'resume' ? 'Please upload your resume as a PDF.' : 'Unsupported media format.');
     }
     $key = bin2hex(random_bytes(16)) . '.' . $types[$mime];
-    $conn->execute_query('INSERT INTO site_uploads (file_key, purpose, mime, content) VALUES (?, ?, ?, ?)',
-        [$key, $purpose, $mime, file_get_contents($file['tmp_name'])]);
+    $stmt = $conn->prepare('INSERT INTO site_uploads (file_key, purpose, mime, content) VALUES (?, ?, ?, ?)');
+    $stmt->bindValue(1, $key);
+    $stmt->bindValue(2, $purpose);
+    $stmt->bindValue(3, $mime);
+    $stmt->bindValue(4, file_get_contents($file['tmp_name']), PDO::PARAM_LOB);
+    $stmt->execute();
     return $key;
 }
 
-function sendUpload(mysqli $conn, string $key, string $purpose): never {
-    $row = $conn->execute_query('SELECT mime, content FROM site_uploads WHERE file_key=? AND purpose=?', [$key, $purpose])->fetch_assoc();
+function sendUpload(SiteDatabase $conn, string $key, string $purpose): never {
+    $row = $conn->run('SELECT mime, content FROM site_uploads WHERE file_key=? AND purpose=?', [$key, $purpose])->fetch();
     if (!$row) {
         http_response_code(404);
         exit('File not found.');

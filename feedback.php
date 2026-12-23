@@ -3,7 +3,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require 'admin/common/db_connection.php';
     $rating = field('rating', 1);
     if ($rating !== '' && !in_array($rating, ['1','2','3','4','5'], true)) throw new InvalidArgumentException('Please choose a rating between 1 and 5.');
-    $conn->execute_query('INSERT INTO feedback (name,mobile,address,profile,suggestion,rating) VALUES (?,?,?,?,?,?)',
+    $conn->run('INSERT INTO feedback (name,mobile,address,profile,suggestion,rating) VALUES (?,?,?,?,?,?)',
         [field('name', 100, true), phoneField('mobile'), field('address'), field('profile', 50), field('suggestion'), $rating === '' ? null : $rating]);
     header('Location: /thankyou.php?form=feedback', true, 303);
     exit;

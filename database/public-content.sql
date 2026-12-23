@@ -1,5 +1,3 @@
-SET NAMES utf8mb4;
-
 INSERT INTO `gallery` (`id`, `filename`, `created_at`, `category`, `filetype`) VALUES
 (1, '17664060383240.jpg', '2025-12-22 12:20:38', 'placed_candidate', 'image'),
 (2, '17664060382437.jpg', '2025-12-22 12:20:38', 'placed_candidate', 'image'),

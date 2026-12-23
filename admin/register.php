@@ -13,14 +13,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     // Insert User
     $sql = "INSERT INTO users (name, email, number, password) VALUES (?, ?, ?, ?)";
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param("ssss", $name, $email, $number, $password);
-
     try {
-        $stmt->execute();
+        $conn->run($sql, [$name, $email, $number, $password]);
         $message = "<div class='alert alert-success text-center'>Registration successful! <a href='index.php'>Login here</a></div>";
-    } catch (mysqli_sql_exception $error) {
-        if ($error->getCode() !== 1062) throw $error;
+    } catch (PDOException $error) {
+        if ($error->getCode() !== '23000') throw $error;
         $message = "<div class='alert alert-danger text-center'>Error: Email already exists!</div>";
     }
 }

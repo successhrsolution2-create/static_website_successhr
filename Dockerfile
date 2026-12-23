@@ -1,5 +1,5 @@
 FROM php:8.4-apache-bookworm
-RUN docker-php-ext-install mysqli && a2enmod rewrite \
+RUN docker-php-ext-install pdo_mysql && a2enmod rewrite \
     && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && printf 'upload_max_filesize=3M\npost_max_size=4M\nexpose_php=Off\n' > "$PHP_INI_DIR/conf.d/site.ini"
 WORKDIR /var/www/site

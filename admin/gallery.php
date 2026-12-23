@@ -3,11 +3,11 @@ require __DIR__ . '/../app/manage-media.php';
 manageGallery($conn);
 $categories = [];
 $catRes = $conn->query("SELECT * FROM gallery_categories ORDER BY name ASC");
-while ($cat = $catRes->fetch_assoc()) {
+while ($cat = $catRes->fetch()) {
     $categories[$cat['name']] = ucwords(str_replace('_', ' ', $cat['name']));
 }
 
-$edit = isset($_GET['edit_id']) ? $conn->execute_query('SELECT * FROM gallery WHERE id=?', [(int)$_GET['edit_id']])->fetch_assoc() : null;
+$edit = isset($_GET['edit_id']) ? $conn->run('SELECT * FROM gallery WHERE id=?', [(int)$_GET['edit_id']])->fetch() : null;
 include 'comman/header.php';
 ?>
 
@@ -33,7 +33,7 @@ include 'comman/header.php';
                 <input type="text" name="name" class="form-control" required value="<?php
 if (isset($_GET['edit_category'])) {
     $id = intval($_GET['edit_category']);
-    echo htmlspecialchars($conn->execute_query('SELECT name FROM gallery_categories WHERE id=?', [$id])->fetch_assoc()['name'] ?? '');
+    echo htmlspecialchars($conn->run('SELECT name FROM gallery_categories WHERE id=?', [$id])->fetch()['name'] ?? '');
 }
 ?>">
 
@@ -58,7 +58,7 @@ if (isset($_GET['edit_category'])) {
 
         <?php
 $allCat = $conn->query("SELECT * FROM gallery_categories ORDER BY id DESC");
-while ($row = $allCat->fetch_assoc()):
+while ($row = $allCat->fetch()):
 ?>
         <tr>
             <td><?= htmlspecialchars((string)($row['id'])) ?></td>
@@ -122,8 +122,8 @@ while ($row = $allCat->fetch_assoc()):
     <div class="row">
 
         <?php
-$res = $conn->execute_query("SELECT * FROM gallery WHERE category=? ORDER BY created_at DESC", [$key]);
-while ($row = $res->fetch_assoc()):
+$res = $conn->run("SELECT * FROM gallery WHERE category=? ORDER BY created_at DESC", [$key]);
+while ($row = $res->fetch()):
 ?>
         <div class="col-md-3 mb-3">
             <?php if ($row['filetype']=='image'): ?>

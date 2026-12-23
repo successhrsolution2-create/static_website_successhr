@@ -90,8 +90,8 @@ include 'comman/header.php';
             <tbody>
                 <?php
         $res = $conn->query("SELECT * FROM job_applications ORDER BY id DESC");
-        if($res->num_rows > 0){
-            while($row = $res->fetch_assoc()){
+        if ($row = $res->fetch()) {
+            do {
                 echo "<tr>";
                 echo "<td>".htmlspecialchars((string)($row['id'] ?? ''))."</td>";
                 echo "<td>".htmlspecialchars((string)($row['timestamp'] ?? ''))."</td>";
@@ -146,7 +146,7 @@ include 'comman/header.php';
                 echo "<td>".htmlspecialchars((string)($row['suggestion'] ?? ''))."</td>";
                 echo "<td>".htmlspecialchars((string)($row['confirm_info'] ?? ''))."</td>";
                 echo "</tr>";
-            }
+            } while ($row = $res->fetch());
         } else {
             echo "<tr><td colspan='50' class='text-center'>No applications found</td></tr>";
         }

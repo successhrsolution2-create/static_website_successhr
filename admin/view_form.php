@@ -9,8 +9,8 @@ $result = $conn->query("SELECT * FROM contact_submissions ORDER BY created_at DE
     <h2 class="mb-4">Contact Form Submissions</h2>
     
     <div class="row g-4">
-        <?php if($result->num_rows > 0): ?>
-            <?php while($row = $result->fetch_assoc()): ?>
+        <?php if($row = $result->fetch()): ?>
+            <?php do { ?>
                 <div class="col-md-6 col-lg-4">
                     <div class="card shadow-sm h-100">
                         <div class="card-header bg-primary text-white">
@@ -28,7 +28,7 @@ $result = $conn->query("SELECT * FROM contact_submissions ORDER BY created_at DE
                         </div>
                     </div>
                 </div>
-            <?php endwhile; ?>
+            <?php } while ($row = $result->fetch()); ?>
         <?php else: ?>
             <div class="col-12">
                 <div class="alert alert-info text-center">No submissions yet</div>

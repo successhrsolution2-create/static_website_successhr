@@ -1,0 +1,20 @@
+[Unit]
+Description=Loopback preview for the Success HR main website
+Requires=successhr-main-fpm.service
+After=successhr-main-fpm.service
+
+[Service]
+Type=simple
+User=nginx
+Group=nginx
+ExecStart=/usr/sbin/nginx -c /etc/successhr-main/preview-nginx.conf -g "daemon off;"
+Restart=on-failure
+RuntimeDirectory=successhr-main-preview
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+NoNewPrivileges=yes
+MemoryMax=40M
+
+[Install]
+WantedBy=multi-user.target

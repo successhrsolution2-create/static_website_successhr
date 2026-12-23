@@ -24,7 +24,7 @@
             include 'admin/common/db_connection.php';
             $team = $conn->query("SELECT * FROM team ORDER BY id ASC");
 
-            while($row = $team->fetch_assoc()):
+            while($row = $team->fetch()):
             ?>
             <div class="col-lg-3 col-md-4 col-sm-6">
                 <div class="team-card shadow bg-white rounded text-center p-3">
