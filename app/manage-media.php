@@ -1,8 +1,8 @@
 <?php
 function manageTeam(SiteDatabase $conn): void {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') return;
-    $id = (int)($_POST['delete_id'] ?? $_POST['id'] ?? 0);
     $conn->writeTransaction(function () use ($conn) {
+        $id = (int)($_POST['delete_id'] ?? $_POST['id'] ?? 0);
         $old = $id ? $conn->lockRow('SELECT image FROM team WHERE id=?', [$id]) : null;
         if ($id && !$old) throw new InvalidArgumentException('Team member no longer exists.');
         if (isset($_POST['delete_id'])) {
